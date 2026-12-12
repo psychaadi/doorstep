@@ -28,7 +28,7 @@
     </label>
   </div>
 
-  <label class="f" for="school">School code (shown in the Doorstep app under Admin → Doorstep licence)</label>
+  <label class="f" for="school">School code (shown in the Doorstep app under Office → Doorstep licence)</label>
   <input class="t" id="school" placeholder="DS-XXXXXX" autocomplete="off" style="text-transform:uppercase">
   <label class="f" for="name">School name</label>
   <input class="t" id="name" autocomplete="organization">
@@ -92,11 +92,11 @@ $('f').addEventListener('submit', async e => {
   if (v('phone').replace(/\D/g, '').length < 10) return $('err').textContent = 'Please enter a 10-digit mobile number.';
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('email'))) return $('err').textContent = 'Please enter a valid email.';
   if (!$('agree').checked) return $('err').textContent = 'Please tick the box to accept the agreement.';
-  const p = new URLSearchParams({ action: 'buy', school, name: v('name'), person: v('person'), phone: v('phone'),
-    email: v('email'), plan: document.querySelector('input[name=plan]:checked').value, agree: 'yes' });
+  const p = { action: 'buy', school, name: v('name'), person: v('person'), phone: v('phone'),
+    email: v('email'), plan: document.querySelector('input[name=plan]:checked').value, agree: 'yes' };
   $('go').disabled = true; $('go').textContent = 'One moment…';
   try {
-    const o = await (await fetch(DESK + '?' + p)).json();
+    const o = await (await fetch(DESK, { method: 'POST', body: JSON.stringify(p) })).json();
     if (!o.ok) throw new Error(o.error || 'Something went wrong.');
     if (o.manual) {
       $('f').hidden = true; $('sent').hidden = false;
